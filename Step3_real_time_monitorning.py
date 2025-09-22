@@ -1,3 +1,5 @@
+# Simulate real-time trade monitoring with risk checks and alerts | 目的：模拟实时交易监控，包含风险检查和警报
+
 # Step3_real_time_monitoring.py
 import os
 import time
@@ -5,6 +7,7 @@ import pandas as pd
 import numpy as np
 from collections import defaultdict, deque
 from datetime import datetime
+from monitor_config import CONFIG
 
 # ---------------------------
 # Paths & output preparation
@@ -15,27 +18,10 @@ step1_dir = os.path.join(output_dir, "step1")
 step3_dir = os.path.join(output_dir, "step3")
 os.makedirs(step3_dir, exist_ok=True)
 
-trade_file = os.path.join(step1_dir, "simulated_trade_data.csv")  # stream from Step1
+trade_file = os.path.join(step1_dir, "simulated_trade_data.csv")  
+# stream from Step1 | 从步骤1获取交易数据流
 alert_csv = os.path.join(step3_dir, "alerts.csv")
 
-# ---------------------------
-# Config / Limits
-# ---------------------------
-CONFIG = {
-    "INTERVAL_SEC": 0.25,
-    "ROLLING_WINDOW_Z": 10,
-    "Z_THRESHOLD": 3.0,
-    "VAR_WINDOW": 20,
-    "VAR_ALPHA": 0.05,
-    "OPTION_MULTIPLIER": 100,
-    "MAX_ORDER_VOLUME_SPOT": 10_000,
-    "MAX_ORDER_VOLUME_OPT": 1_000,
-    "MAX_NOTIONAL_PER_ORDER": 2_000_000,
-    "DAILY_LOSS_LIMIT_BY_PORTFOLIO": -200_000,
-    "PORTFOLIO_EXPOSURE_CAP": 20_000_000,
-    "COUNTERPARTY_EXPOSURE_CAP": 25_000_000,
-    "ENABLE_KILL_SWITCH": True
-}
 
 # ---------------------------
 # State
@@ -154,7 +140,7 @@ def run_stream():
     df = pd.read_csv(trade_file)
     df = df.sort_values("timestamp", ascending=True).reset_index(drop=True)
 
-    print(f"Starting monitoring over {len(df)} trades...")
+    print(f"Starting monitoring over {len(df)} trades...") # 开始监控 {len(df)} 笔交易...
 
     for _, row in df.iterrows():
         row = row.to_dict()
@@ -195,6 +181,6 @@ def run_stream():
         time.sleep(CONFIG["INTERVAL_SEC"])
 
     print("Monitoring finished.")
-
 if __name__ == "__main__":
     run_stream()
+

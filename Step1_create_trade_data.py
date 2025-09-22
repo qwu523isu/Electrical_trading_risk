@@ -1,3 +1,4 @@
+# Purpose: Generate synthetic trade data for spot and options trades | 生成现货和期权交易的合成数据
 import pandas as pd
 import numpy as np
 from scipy.stats import norm
@@ -25,15 +26,15 @@ def black_scholes_put(S, K, T, r, sigma):
     return put
 
 # Parameters for options
-S = 100  # Spot price for options pricing
+S = 100  # Spot price for options pricing |期权定价的现货价格
 r = 0.05  # Risk-free rate
 T = 0.25  # Time to expiration (3 months)
 sigma = 0.20  # Volatility
-strikes = [80, 90, 100, 110, 120]  # Strikes for Deep ITM, ATM, Deep OTM
+strikes = [80, 90, 100, 110, 120]  # Strikes for Deep ITM, ATM, Deep OTM | (深度实值、平值、深度虚值行权价)
 current_time = datetime(2025, 9, 17, 22, 39)  # 10:39 PM EDT, Sep 17, 2025
 n_option_trades = 10  # Number of synthetic option trades
 
-# Original spot trade data
+# Generate original spot trade data
 spot_data = {
     'trade_id': [f'TRD{i+1:04d}' for i in range(10)],
     'timestamp': [current_time - timedelta(seconds=i) for i in range(9, -1, -1)],
@@ -47,7 +48,7 @@ spot_data = {
     'counterparty_id': ['PB1'] * 10
 }
 
-# Generate synthetic options trade data
+# Generate original synthetic options trade data
 np.random.seed(42)  # For reproducibility
 option_data = {
     'trade_id': [],
@@ -63,7 +64,7 @@ option_data = {
 }
 
 for i in range(n_option_trades):
-    # Randomly select call or put
+    # Randomly select call or put | 随机选择看涨或看跌期权类型
     option_type = random.choice(['Call', 'Put'])
     strike = random.choice(strikes)
     
@@ -76,9 +77,9 @@ for i in range(n_option_trades):
         moneyness = 'Deep ITM' if strike > 105 else 'ATM' if strike == 100 else 'Deep OTM'
     
     # Add slight price noise to simulate market fluctuations
-    price = round(price * (1 + np.random.normal(0, 0.02)), 2)  # ±2% noise
-    volume = random.randint(50, 500)  # Random volume between 50-500 contracts
-    timestamp = current_time - timedelta(seconds=random.randint(0, 3600))  # Within last hour
+    price = round(price * (1 + np.random.normal(0, 0.02)), 2)  # ±2% noise | 添加轻微价格噪声以模拟市场波动
+    volume = random.randint(50, 500)  # Random volume between 50-500 contracts | 随机生成50-500份合约的交易量
+    timestamp = current_time - timedelta(seconds=random.randint(0, 3600))  # Within last hour | 随机生成过去一小时内的交易时间
     
     # Populate data
     option_data['trade_id'].append(f'TRD{i+11:04d}')

@@ -1,3 +1,4 @@
+# Purpose: Perform offline risk analysis on trade data, calculating anomalies, PnL, VaR, Greeks, and exposures | 对交易数据进行离线风险分析，计算异常、损益、VaR、希腊值和敞口
 import pandas as pd
 import numpy as np
 import os
@@ -33,10 +34,15 @@ def bs_greeks(S, K, T, r, sigma, option_type):
 # Anomaly detection
 # ==============================
 def detect_anomalies(df, column='volume', window=5, threshold=3):
+    # Detect volume anomalies using rolling Z-score | 使用滚动Z分数检测交易量异常
     result_df = df.copy()
-    result_df['rolling_mean'] = result_df[column].rolling(window=window, min_periods=1).mean()
+    # Calculate the rolling mean of the specified column over a window | 计算指定列在滚动窗口上的平均值
+    result_df['rolling_mean'] = result_df[column].rolling(window=window, min_periods=1).mean() 
+    # Calculate the rolling standard deviation of the specified column | 计算指定列在滚动窗口上的标准差
     result_df['rolling_std'] = result_df[column].rolling(window=window, min_periods=1).std()
+    # Compute the Z-score for each value based on rolling mean and standard deviation | 根据滚动平均值和标准差计算每个值的Z分数
     result_df['z_score'] = (result_df[column] - result_df['rolling_mean']) / result_df['rolling_std']
+    # Flag values as anomalies if the absolute Z-score exceeds the threshold | 如果绝对Z分数超过阈值，则将值标记为异常
     result_df['is_anomaly'] = result_df['z_score'].abs() > threshold
     return result_df
 
@@ -44,6 +50,7 @@ def detect_anomalies(df, column='volume', window=5, threshold=3):
 # PnL and VaR
 # ==============================
 def calculate_pnl(df):
+    # Calculate trade-level and cumulative PnL | 计算交易级别和累计损益
     df = df.copy()
     df['mid_price'] = df['trade_price'].shift(1).fillna(df['trade_price'])
     df['trade_pnl'] = (df['trade_price'] - df['mid_price']) * df['volume']
@@ -51,6 +58,7 @@ def calculate_pnl(df):
     return df
 
 def calculate_var(df, window=5, alpha=0.05):
+    # Calculate Value at Risk (VaR) for a given confidence level | 计算给定置信水平下的价值-at-风险（VaR）
     df = df.copy()
     df['var'] = df['trade_pnl'].rolling(window=window, min_periods=1)\
                     .apply(lambda x: np.percentile(x, 100 * alpha))
@@ -73,7 +81,7 @@ def aggregate_exposures(df):
 # ==============================
 df = pd.read_csv(csv_file_path)
 
-# Step 1: anomaly detection
+# Step 1: anomaly detection | 异常检测
 df = detect_anomalies(df, column='volume')
 
 # Step 2: PnL + VaR
